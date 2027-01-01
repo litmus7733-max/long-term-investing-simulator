@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>장기투자 시뮬레이터: 미덕과 주사위 v2.7</title>
+<title>장기투자 시뮬레이터: 미덕과 주사위 v2.8</title>
 <!-- build.py 가 만든다. index.html 을 직접 고치지 말고 src/ 를 고친 뒤 다시 만든다.
      외부 파일·CDN·웹 글꼴·외부 이미지를 쓰지 않는다. 그림은 모두 이 파일 안의 도트 지도로 그리는 인라인 SVG다. -->
 <style>
@@ -33,13 +33,6 @@
   .tally b { color: var(--ink); }
   .ghost.sound { font-size: 1.05rem; padding: 4px 11px; line-height: 1.4; }
   .ghost.sound[aria-pressed="false"] { opacity: .6; }
-  /* 시즌 전환(16비트 버튼 두 칸) */
-  .seasons { display: inline-flex; border: 2px solid #0b0e18; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 0 #0b0e18; }
-  .seasons .sbtn { background: #1a2036; color: var(--muted); border: 0; padding: 5px 10px; font: inherit; font-weight: 800; font-size: .8rem; cursor: pointer; }
-  .seasons .sbtn + .sbtn { border-left: 2px solid #0b0e18; }
-  .seasons .sbtn.on { background: var(--gold); color: var(--gold-ink); }
-  .seasons .sbtn:disabled { opacity: .5; cursor: not-allowed; }
-  .seasons .sbtn small { font-weight: 600; font-size: .68rem; }
   .sbadge { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 2px solid #0b0e18; border-radius: 6px; background: #173a36; color: #8ff0e1;
     font-size: .78rem; font-weight: 800; vertical-align: middle; box-shadow: 0 2px 0 #0b0e18; }
   /* 시즌2 비상금 게이지·생활비 인출 표시(깜빡임 없음) */
@@ -496,7 +489,6 @@
   <header class="top">
     <div class="logo">장기투자 시뮬레이터<small>미덕과 주사위 : 30년을 버텨라</small></div>
     <div class="toplinks">
-      <span class="seasons" id="seasonSw" role="group" aria-label="적립식 또는 거치식 선택"></span>
       <span class="tally" id="tally"></span>
       <button class="ghost" id="resetBtn" type="button">새 대결</button>
       <button class="ghost sound" id="soundBtn" type="button" aria-pressed="true" title="효과음 켜기/끄기">🔊</button>
@@ -1036,7 +1028,7 @@ function stage1() {
   function seg(k) { var r = segRange(f, k); return "<div><span class=\"note\">" + (k + 1) + "구간</span><b>" + ym(d[r[0]]) + " ~ " + ym(d[r[1]]) + "</b>" + (r[1] - r[0] + 1) + "개월</div>"; }
   var start = isS2() ? "은퇴 자금 " + fmt(S2.settings.initial_wealth) + " · 매달 생활비 " + fmt(S2.settings.monthly_withdrawal)
     : "시작 자산 0 · 매달 월급 200";
-  return '<div class="fieldHead"><h2>1. 오늘의 전장' + (isS2() ? '<span class="sbadge">거치식</span>' : "") + '</h2>' +
+  return '<div class="fieldHead"><h2>1. 오늘의 전장' + '<span class="sbadge">' + (isS2() ? "거치식" : "적립식") + "</span></h2>" +
     '<button class="ghost" type="button" data-act="reroll">다른 전장 뽑기</button></div>' +
     fieldStrip(f.code) +
     '<div class="card field" style="--fc:' + th.col + '"><span class="emblem" aria-hidden="true">' + th.icon + '</span><div class="no">' + esc(f.title.split(" ")[0]) + '</div><div class="big">' + esc(fieldName(f)) +
@@ -1927,24 +1919,13 @@ var FOOT_S2 = "순위는 게임에 나오는 여섯 용사 안에서 매긴다. 
   "투자계좌 순자산이 0 아래로 내려가도 비상금이 남아 총순자산이 0보다 크면 파산하지 않고, 투자계좌를 모두 정리(청산)해 빚을 갚은 뒤 모자란 만큼 비상금에서 갚는다. 과거 자료로 한 실험이며 투자 권유가 아니다. " +
   "10% 금리 캐릭터는 실존 인물을 패러디한 그림이고, 모든 캐릭터의 대사는 지어낸 것이다.";
 function renderSeason() {
-  document.getElementById("seasonSw").innerHTML = [[1, "적립식"], [2, "거치식"]].map(function (x) {
-    var on = SEASON === x[0], off = x[0] === 2 && !S2;
-    return '<button type="button" class="sbtn' + (on ? " on" : "") + '" data-season="' + x[0] + '" aria-pressed="' + on + '"' + (off ? " disabled" : "") + ">" + x[1] +
-      (off ? " <small>준비 중</small>" : "") + "</button>";
-  }).join("");
   document.body.classList.toggle("s2", isS2());
-  document.getElementById("footer").textContent = "게임 v2.7. " + (isS2()
+  document.getElementById("footer").textContent = "게임 v2.8. " + (isS2()
     ? "자료: 과거 가격으로 미리 계산한 거치식 결과(전장별 금리 경로 27가지). " +
       "시작 총자산 " + fmt(S2.settings.initial_wealth) + "(투자계좌 " + fmt(S2.settings.initial_wealth - S2.settings.bucket) + " + 비상금 " + fmt(S2.settings.bucket) + "), 매달 생활비 " +
       fmt(S2.settings.monthly_withdrawal) + "(연 3% 정액), 비상금 다시 채우지 않음, 생활비를 위한 새 빚 없음. " + FOOT_S2
     : "자료: 과거 가격으로 미리 계산한 적립식 결과(전장별 금리 경로 27가지). " + FOOT_COMMON);
 }
-document.getElementById("seasonSw").addEventListener("click", function (e) {
-  var b = e.target.closest("[data-season]"); if (!b || b.disabled) return;
-  var n = +b.dataset.season; if (n === SEASON) return;
-  save(); cancelPending(); if (race) { race.stop(); race = null; }
-  SEASON = n; setStored(SEASON_KEY, String(n)); loadState(); boot();
-});
 function boot() {
   renderSeason();
   if (!S.record) S.record = { w: 0, l: 0, d: 0 };

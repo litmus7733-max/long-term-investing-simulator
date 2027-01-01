@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>장기투자 시뮬레이터: 미덕과 주사위 v2.6</title>
+<title>장기투자 시뮬레이터: 미덕과 주사위 v2.7</title>
 <!-- build.py 가 만든다. index.html 을 직접 고치지 말고 src/ 를 고친 뒤 다시 만든다.
      외부 파일·CDN·웹 글꼴·외부 이미지를 쓰지 않는다. 그림은 모두 이 파일 안의 도트 지도로 그리는 인라인 SVG다. -->
 <style>
@@ -1933,7 +1933,7 @@ function renderSeason() {
       (off ? " <small>준비 중</small>" : "") + "</button>";
   }).join("");
   document.body.classList.toggle("s2", isS2());
-  document.getElementById("footer").textContent = "게임 v2.6. " + (isS2()
+  document.getElementById("footer").textContent = "게임 v2.7. " + (isS2()
     ? "자료: 과거 가격으로 미리 계산한 거치식 결과(전장별 금리 경로 27가지). " +
       "시작 총자산 " + fmt(S2.settings.initial_wealth) + "(투자계좌 " + fmt(S2.settings.initial_wealth - S2.settings.bucket) + " + 비상금 " + fmt(S2.settings.bucket) + "), 매달 생활비 " +
       fmt(S2.settings.monthly_withdrawal) + "(연 3% 정액), 비상금 다시 채우지 않음, 생활비를 위한 새 빚 없음. " + FOOT_S2

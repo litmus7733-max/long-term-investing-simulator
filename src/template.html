@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>장기투자 시뮬레이터: 여섯 용사의 대결 v2.5</title>
+<title>장기투자 시뮬레이터: 미덕과 주사위 v2.6</title>
 <!-- build.py 가 만든다. index.html 을 직접 고치지 말고 src/ 를 고친 뒤 다시 만든다.
      외부 파일·CDN·웹 글꼴·외부 이미지를 쓰지 않는다. 그림은 모두 이 파일 안의 도트 지도로 그리는 인라인 SVG다. -->
 <style>
@@ -25,8 +25,6 @@
   header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .logo { font-weight: 800; letter-spacing: -0.02em; font-size: 1.25rem; }
   .logo small { display: block; font-weight: 500; color: var(--muted); font-size: 0.8rem; letter-spacing: 0; }
-  .ver { display: inline-block; vertical-align: middle; margin-left: 2px; padding: 1px 7px; border: 1px solid var(--gold); border-radius: 999px;
-    color: var(--gold); font-size: 0.72rem; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
   .toplinks { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .ghost { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--muted);
     text-decoration: none; font-size: 0.88rem; }
@@ -496,7 +494,7 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo">⚔️ 여섯 용사의 대결 <span class="ver">v2.5</span><small>장기투자 시뮬레이터 · 주사위가 금리를 정한다</small></div>
+    <div class="logo">장기투자 시뮬레이터<small>미덕과 주사위 : 30년을 버텨라</small></div>
     <div class="toplinks">
       <span class="seasons" id="seasonSw" role="group" aria-label="적립식 또는 거치식 선택"></span>
       <span class="tally" id="tally"></span>
@@ -1002,26 +1000,18 @@ document.getElementById("main").addEventListener("click", function (e) {
   var a = e.target.closest("[data-act]");
   if (a && !a.disabled) {
     var act = a.dataset.act;
-    if (act === "reroll") { pickField(true); go(1); }
-    else if (act === "flip") flipDuel();
-    else if (act === "again") { S.dice = []; S.lines = []; S.raced = 0; S.counted = false; S.max = 3; save(); go(3); }
+    if (act === "reroll") drawDuel();
     else if (act === "new") newDuel();
     return;
   }
   if (CLICK[S.stage]) CLICK[S.stage](e);
 });
-/* 같은 전장 도전: 전장과 대진만 옮기고 전적은 각 방식에 남긴다. 주사위는 비워 두므로 새 방식에서
-   구간마다 「주사위 던지기」를 눌러 새로 굴린다(v2.4.4. 전에는 지난 판의 눈을 넣어 경주가 저절로 돌았다). */
-function flipDuel() {
-  if (!S2 || S.stage !== 4) return;
-  var match = { field: S.field, me: S.me, cpu: S.cpu };
-  save(); cancelPending();
-  if (race) { race.stop(); race = null; }
-  SEASON = isS2() ? 1 : 2;
-  setStored(SEASON_KEY, String(SEASON));
-  loadState();
-  S = Object.assign(fresh(true), match, { stage: 3, max: 3, raced: 0, counted: false });
-  save(); boot();
+/* 전장 뽑기: 방식(적립식·거치식)과 전장을 함께 무작위로 정한다. 전적은 방식마다 따로 남는다(v2.6). */
+function drawDuel() {
+  var code = S.field, n = S2 && rnd(2) === 1 ? 2 : 1;
+  save();
+  if (n !== SEASON) { SEASON = n; setStored(SEASON_KEY, String(n)); loadState(); }
+  S = fresh(true); S.field = code; pickField(true); boot();
 }
 function pickField(force) {
   if (S.field && !force && F()) return;
@@ -1902,8 +1892,7 @@ function stage4() {
     '<div class="grid27">' + cells + '</div><div class="legend"><span>🟩 내가 이김</span><span>🟥 컴퓨터가 이김</span><span>⬛ 무승부</span></div></div>' +
     '<div class="card tblwrap" style="margin-top:12px"><h3>최종 순위 (여섯 용사)</h3><table><thead><tr><th>순위</th><th>용사</th><th class="num">' + (isS2() ? "최종 총순자산" : "최종 순자산") + '</th><th>상태</th></tr></thead><tbody>' + table + "</tbody></table></div>" +
     '<div class="cta">' +
-    (S2 ? '<button class="btn" type="button" data-act="flip">🔁 같은 전장으로 ' + (isS2() ? "적립식" : "거치식") + ' 도전</button>' : "") +
-    '<button class="btn sub" type="button" data-act="again">🎲 같은 대진으로 다시 굴리기</button><button class="btn" type="button" data-act="new">새 대결 →</button></div>';
+    '<button class="btn" type="button" data-act="new">새 대결 →</button></div>';
 }
 
 /* 승부 화면의 상태 글: 시즌2는 파산 원인과 「고갈 임박」(생존했지만 총순자산이 기준 아래)을 함께 적는다 */
@@ -1944,11 +1933,11 @@ function renderSeason() {
       (off ? " <small>준비 중</small>" : "") + "</button>";
   }).join("");
   document.body.classList.toggle("s2", isS2());
-  document.getElementById("footer").textContent = isS2()
+  document.getElementById("footer").textContent = "게임 v2.6. " + (isS2()
     ? "자료: 과거 가격으로 미리 계산한 거치식 결과(전장별 금리 경로 27가지). " +
       "시작 총자산 " + fmt(S2.settings.initial_wealth) + "(투자계좌 " + fmt(S2.settings.initial_wealth - S2.settings.bucket) + " + 비상금 " + fmt(S2.settings.bucket) + "), 매달 생활비 " +
       fmt(S2.settings.monthly_withdrawal) + "(연 3% 정액), 비상금 다시 채우지 않음, 생활비를 위한 새 빚 없음. " + FOOT_S2
-    : "자료: 과거 가격으로 미리 계산한 적립식 결과(전장별 금리 경로 27가지). " + FOOT_COMMON;
+    : "자료: 과거 가격으로 미리 계산한 적립식 결과(전장별 금리 경로 27가지). " + FOOT_COMMON);
 }
 document.getElementById("seasonSw").addEventListener("click", function (e) {
   var b = e.target.closest("[data-season]"); if (!b || b.disabled) return;

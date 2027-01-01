@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>장기투자 시뮬레이터: 미덕과 주사위 v2.10</title>
+<title>장기투자 시뮬레이터: 미덕과 주사위 v2.11</title>
 <!-- build.py 가 만든다. index.html 을 직접 고치지 말고 src/ 를 고친 뒤 다시 만든다.
      외부 파일·CDN·웹 글꼴·외부 이미지를 쓰지 않는다. 그림은 모두 이 파일 안의 도트 지도로 그리는 인라인 SVG다. -->
 <style>
@@ -1120,8 +1120,12 @@ function cpuPick() {
 /* ---------- 3. 주사위와 10년 경주 ----------
    위: 구간 썸네일 3칸 / 가운데: 전장 지수 차트(풀폭, 로그 눈금) — 주사위가 나오면 금리 캐릭터 컷인을 2초 보여 준 뒤 썸네일로 날려 보낸다
    아래: 나 vs 컴퓨터 실시간 중계 카드 2장 + 6명 미니 순위 띠 */
+/* 노란 테두리(on)는 지금 달리는 구간, 경주 전이면 주사위를 던질 구간이다(v2.11) */
+function renderSlots(f) {
+  document.getElementById("slots").innerHTML = [0, 1, 2].map(function (k) { return slotHTML(f, k); }).join("");
+}
 function slotHTML(f, k) {
-  var r = segRange(f, k), n = S.dice[k], cls = n ? " done" : (k === S.dice.length ? " on" : "");
+  var r = segRange(f, k), n = S.dice[k], cls = (n ? " done" : "") + (k === S.raced ? " on" : "");
   return '<div class="slot' + cls + '">' + (n ? rp(faceCode(n), "sm", n, k) : "") + dieHTML(n, "sm") + '<div><div class="yr">' + f.dates[r[0]].slice(0, 4) + "–" + f.dates[r[1]].slice(0, 4) +
     '</div><div class="rt">' + (n ? rateTag(faceCode(n)) : "?") + "</div></div></div>";
 }
@@ -1270,7 +1274,7 @@ function roll() {
     var k = S.dice.length - 1;
     S.lines.push(rnd(rateOf(c, n, k).lines.length)); save();
     rollerSay(k);
-    document.getElementById("slots").innerHTML = [0, 1, 2].map(function (j) { return slotHTML(f, j); }).join("");
+    renderSlots(f);
     if (race) race.redraw();
     presentRate(k, function () { if (race) runSeg(k); });
   }, 70);
@@ -1308,7 +1312,7 @@ function runSeg(k) {
   var f = F(), r = segRange(f, k);
   race.setCombo(f.combos[codeOf(S.dice)]);
   race.run(k === 0 ? 0 : r[0] - 1, r[1], function () {
-    S.raced = k + 1; save();
+    S.raced = k + 1; save(); renderSlots(f);
     if (S.raced < 3) { nextSegment(); return; }
     showRoller();
   });
@@ -1932,7 +1936,7 @@ var FOOT_S2 = "순위는 게임에 나오는 여섯 용사 안에서 매긴다. 
   "10% 금리 캐릭터는 실존 인물을 패러디한 그림이고, 모든 캐릭터의 대사는 지어낸 것이다.";
 function renderSeason() {
   document.body.classList.toggle("s2", isS2());
-  document.getElementById("footer").textContent = "게임 v2.10. " + (isS2()
+  document.getElementById("footer").textContent = "게임 v2.11. " + (isS2()
     ? "자료: 과거 가격으로 미리 계산한 거치식 결과(전장별 금리 경로 27가지). " +
       "시작 총자산 " + fmt(S2.settings.initial_wealth) + "(투자계좌 " + fmt(S2.settings.initial_wealth - S2.settings.bucket) + " + 비상금 " + fmt(S2.settings.bucket) + "), 매달 생활비 " +
       fmt(S2.settings.monthly_withdrawal) + "(연 3% 정액), 비상금 다시 채우지 않음, 생활비를 위한 새 빚 없음. " + FOOT_S2
